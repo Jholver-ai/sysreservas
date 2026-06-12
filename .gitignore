@@ -1,0 +1,27 @@
+# ===== Compilados Maven =====
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ===== IDE =====
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/settings.json
+.vscode/*.code-workspace
+
+# ===== Spring Boot =====
+*.log
+logs/
+spring-shell.log
+
+# ===== Sensibles =====
+application-prod.properties
+application-local.properties
+*.env
+
+# ===== OS =====
+.DS_Store
+Thumbs.db

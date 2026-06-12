@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>403 — Sin Acceso</title></head>
+<body>
+<main>
+    <div class="d-flex align-items-center justify-content-center" style="min-height: 70vh;">
+        <div class="text-center" style="max-width: 480px;">
+            <div style="font-size: 6rem; font-weight: 900; color: #ef4444; line-height: 1;">403</div>
+            <h2 class="fw-bold mt-2 mb-3" style="color: var(--ms-texto);">Acceso Denegado</h2>
+            <p class="text-muted mb-4"
+               th:text="${mensaje ?: 'No tienes permisos para acceder a esta página.'}"></p>
+            <div class="d-flex flex-wrap gap-3 justify-content-center">
+                <a th:href="@{/}" class="btn btn-ms-primary">
+                    <i class="bi bi-house me-2"></i>Volver al inicio
+                </a>
+                <a onclick="history.back()" href="#" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Página anterior
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

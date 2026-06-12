@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Nueva Reserva</title></head>
+<body>
+<main>
+    <div class="container py-5">
+
+        <!-- Breadcrumb -->
+        <nav class="ms-breadcrumb">
+            <a th:href="@{/}">Inicio</a> /
+            <a th:href="@{/reserva/canchas}">Canchas</a> /
+            Nueva Reserva
+        </nav>
+
+        <!-- Header -->
+        <div class="ms-page-header">
+            <h1><i class="bi bi-calendar-plus me-2"></i>Nueva Reserva</h1>
+            <p>Selecciona la cancha, fecha y horario que prefieras</p>
+        </div>
+
+        <!-- Alerta de error de negocio -->
+        <div th:if="${errorMensaje}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${errorMensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- ── Formulario ──────────────────────────────────────── -->
+            <div class="col-lg-8">
+                <div class="card border-0 rounded-4 shadow-sm">
+                    <div class="card-body p-4">
+                        <form th:action="@{/reserva/nueva}" method="post" th:object="${reservaDTO}">
+
+                            <!-- Paso 1: Cancha -->
+                            <div class="mb-4">
+                                <label for="idCanchaRequest" class="form-label fw-bold">
+                                    <span class="badge bg-primary rounded-circle me-2">1</span>
+                                    Selecciona la cancha
+                                </label>
+                                <select class="form-select form-select-lg"
+                                        id="idCanchaRequest"
+                                        name="idCanchaRequest"
+                                        th:field="*{idCanchaRequest}"
+                                        onchange="cargarHorarios(horariosUrl)"
+                                        required>
+                                    <option value="">— Elige una cancha —</option>
+                                    <option th:each="c : ${canchas}"
+                                            th:value="${c.idCancha}"
+                                            th:text="|${c.nombreCancha}  •  ${c.tipoCancha}  •  S/ ${#numbers.formatDecimal(c.precioHora,1,2)}/h|"
+                                            th:selected="${reservaDTO.idCanchaRequest == c.idCancha}">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback"
+                                     th:if="${#fields.hasErrors('idCanchaRequest')}"
+                                     th:errors="*{idCanchaRequest}">Selecciona una cancha</div>
+                            </div>
+
+                            <!-- Paso 2: Fecha -->
+                            <div class="mb-4">
+                                <label for="fechaSeleccionada" class="form-label fw-bold">
+                                    <span class="badge bg-primary rounded-circle me-2">2</span>
+                                    Selecciona la fecha
+                                </label>
+                                <input type="date"
+                                       class="form-control form-control-lg"
+                                       id="fechaSeleccionada"
+                                       th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                                       onchange="cargarHorarios(horariosUrl)"
+                                       required>
+                                <!-- campo oculto para fecha → Thymeleaf lo pasa al DTO -->
+                                <input type="hidden" id="fechaHidden" name="fechaInicioRequest">
+                            </div>
+
+                            <!-- Paso 3: Horario -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <span class="badge bg-primary rounded-circle me-2">3</span>
+                                    Selecciona el horario
+                                </label>
+                                <p id="mensajeHorario" class="text-muted fst-italic mb-2">
+                                    Selecciona una cancha y fecha para ver los horarios disponibles.
+                                </p>
+                                <div id="horariosContainer"
+                                     class="d-grid gap-2"
+                                     style="display:none !important; grid-template-columns: repeat(auto-fill, minmax(140px,1fr));">
+                                </div>
+                                <input type="hidden" id="idHorarioRequest"
+                                       name="idHorarioRequest"
+                                       th:field="*{idHorarioRequest}">
+                            </div>
+
+                            <!-- Botón -->
+                            <div class="d-grid">
+                                <button type="submit"
+                                        class="btn btn-ms-primary btn-lg"
+                                        id="btnReservar"
+                                        disabled>
+                                    <i class="bi bi-check-circle me-2"></i>Confirmar y continuar al pago
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Resumen lateral ─────────────────────────────────── -->
+            <div class="col-lg-4">
+
+                <!-- Caja de resumen (se muestra al elegir horario) -->
+                <div class="card border-0 rounded-4 shadow-sm mb-3" id="resumenBox" style="display:none;">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                        <h5 class="fw-bold mb-0" style="color:var(--ms-azul);">
+                            <i class="bi bi-clipboard-check me-2"></i>Resumen
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <small class="text-muted d-block mb-1">Cancha</small>
+                            <div class="fw-bold" id="resumenCancha">—</div>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted d-block mb-1">Fecha</small>
+                            <div class="fw-bold" id="resumenFecha">—</div>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted d-block mb-1">Horario</small>
+                            <div class="fw-bold" id="resumenHorario">—</div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Total:</span>
+                            <span class="fs-4 fw-black" style="color:var(--ms-azul);" id="resumenMonto">S/ 0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="card border-0 rounded-4 shadow-sm" style="background:#fffbeb;">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3" style="color:#92400e;">
+                            <i class="bi bi-lightbulb me-2"></i>Tips
+                        </h6>
+                        <ul class="small mb-0" style="color:#78350f; line-height:1.7;">
+                            <li>Reserva con anticipación</li>
+                            <li>Llega 10 min antes</li>
+                            <li>Trae tu comprobante</li>
+                            <li>Cancela hasta 24 h antes sin costo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- URL de horarios para el JS -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const horariosUrl = /*[[${horariosUrl}]]*/ '/reserva/horarios';
+
+        // Sincronizar campo date con el hidden que va al DTO
+        document.getElementById('fechaSeleccionada')
+                .addEventListener('change', function () {
+                    document.getElementById('fechaHidden').value = this.value + 'T00:00:00';
+                });
+        /*]]>*/
+    </script>
+</main>
+</body>
+</html>

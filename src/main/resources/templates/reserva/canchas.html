@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Canchas Disponibles</title></head>
+<body>
+<main>
+    <!-- Hero moderno para clientes -->
+    <div class="cliente-hero" sec:authorize="hasRole('ROLE_CLIENTE')">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 text-white">
+                    <h1 class="mb-3">
+                        <i class="bi bi-grid-3x3-gap me-2"></i>Encuentra tu cancha ideal
+                    </h1>
+                    <p class="fs-5 mb-0">
+                        Reserva en minutos, juega sin preocupaciones. 
+                        Las mejores canchas deportivas a tu alcance.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-center d-none d-lg-block">
+                    <div style="font-size: 8rem; opacity: .9;">⚽</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header simple para usuarios no autenticados -->
+    <div class="container py-5" sec:authorize="isAnonymous()">
+        <div class="text-center mb-5">
+            <h1 class="fw-black mb-2" style="color:var(--ms-azul);">
+                <i class="bi bi-grid-3x3-gap me-2"></i>Nuestras Canchas
+            </h1>
+            <p class="text-muted fs-5">Explora nuestras instalaciones y elige la que más te guste</p>
+        </div>
+    </div>
+
+    <div class="container py-4">
+
+        <!-- Barra de filtros mejorada -->
+        <div class="row mb-5">
+            <div class="col-lg-10 mx-auto">
+                <div class="card border-0 rounded-4 shadow-sm p-4">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small text-muted mb-2">
+                                <i class="bi bi-funnel me-1"></i>TIPO DE DEPORTE
+                            </label>
+                            <select class="form-control-modern" id="filtroTipo">
+                                <option value="">Todos los deportes</option>
+                                <option value="FUTBOL">⚽ Fútbol</option>
+                                <option value="TENIS">🎾 Tenis</option>
+                                <option value="BASQUET">🏀 Básquet</option>
+                                <option value="VOLLEYBALL">🏐 Vóley</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small text-muted mb-2">
+                                <i class="bi bi-search me-1"></i>BUSCAR
+                            </label>
+                            <input type="text" class="form-control-modern" id="filtroBuscar"
+                                   placeholder="Buscar por nombre...">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button class="btn btn-outline-secondary w-100" id="btnLimpiar">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid de canchas con nuevo diseño -->
+        <div class="row g-4" id="canchasGrid">
+            <div class="col-lg-4 col-md-6"
+                 th:each="cancha : ${canchas}"
+                 th:data-tipo="${cancha.tipoCancha}"
+                 th:data-nombre="${cancha.nombreCancha}">
+                
+                <div class="cancha-card-modern">
+                    <!-- Imagen con badge -->
+                    <div class="cancha-img-wrapper">
+                        <div class="cancha-img d-flex align-items-center justify-content-center">
+                            <div style="font-size: 5rem; color: white; opacity: .9;">
+                                <span th:if="${cancha.tipoCancha == 'FUTBOL'}">⚽</span>
+                                <span th:if="${cancha.tipoCancha == 'TENIS'}">🎾</span>
+                                <span th:if="${cancha.tipoCancha == 'BASQUET'}">🏀</span>
+                                <span th:if="${cancha.tipoCancha == 'VOLLEYBALL'}">🏐</span>
+                                <span th:unless="${cancha.tipoCancha == 'FUTBOL' or cancha.tipoCancha == 'TENIS' or cancha.tipoCancha == 'BASQUET' or cancha.tipoCancha == 'VOLLEYBALL'}">🏟️</span>
+                            </div>
+                        </div>
+                        <span class="cancha-badge" th:text="${cancha.tipoCancha}">FUTBOL</span>
+                    </div>
+
+                    <!-- Contenido -->
+                    <div class="card-body">
+                        <h3 class="cancha-title" th:text="${cancha.nombreCancha}">Cancha 1</h3>
+                        
+                        <div class="cancha-disponible">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>Disponible ahora</span>
+                        </div>
+
+                        <!-- Precio y botón -->
+                        <div class="precio-wrapper">
+                            <div class="precio-amount">
+                                S/ <span th:text="${#numbers.formatDecimal(cancha.precioHora, 1, 2)}">50.00</span>
+                                <small>/hora</small>
+                            </div>
+                            
+                            <!-- Botón para clientes autenticados -->
+                            <a th:href="@{/reserva/nueva(idCancha=${cancha.idCancha})}"
+                               class="btn-reservar"
+                               sec:authorize="hasRole('ROLE_CLIENTE')">
+                                Reservar
+                            </a>
+                            
+                            <!-- Botón para anónimos -->
+                            <a th:href="@{/login}"
+                               class="btn-reservar"
+                               sec:authorize="isAnonymous()">
+                                Reservar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sin canchas -->
+            <div class="col-12" th:if="${#lists.isEmpty(canchas)}">
+                <div class="text-center py-5">
+                    <div style="font-size:6rem; opacity:.2;">🏟️</div>
+                    <h3 class="text-muted mt-4">No hay canchas disponibles</h3>
+                    <p class="text-muted">Vuelve pronto para ver nuestras instalaciones</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mensaje sin resultados de filtro -->
+        <div id="sinResultados" class="text-center py-5" style="display:none;">
+            <div style="font-size:5rem; opacity:.2;">🔍</div>
+            <h3 class="text-muted mt-4">No hay canchas que coincidan</h3>
+            <p class="text-muted">Prueba con otros filtros</p>
+        </div>
+    </div>
+
+    <!-- Floating Action Button para clientes -->
+    <button class="fab-reservar" sec:authorize="hasRole('ROLE_CLIENTE')" 
+            onclick="window.location.href='/reserva/nueva'" title="Nueva Reserva">
+        <i class="bi bi-plus-lg"></i>
+    </button>
+
+    <!-- Script de filtros -->
+    <script>
+        (function () {
+            const filtroTipo   = document.getElementById('filtroTipo');
+            const filtroBuscar = document.getElementById('filtroBuscar');
+            const btnLimpiar   = document.getElementById('btnLimpiar');
+            const filas        = document.querySelectorAll('#canchasGrid > .col-lg-4');
+            const sinRes       = document.getElementById('sinResultados');
+
+            function filtrar() {
+                const tipo   = filtroTipo.value.toUpperCase();
+                const buscar = filtroBuscar.value.toLowerCase().trim();
+                let visibles = 0;
+
+                filas.forEach(col => {
+                    const cardTipo   = (col.dataset.tipo || '').toUpperCase();
+                    const cardNombre = (col.dataset.nombre || '').toLowerCase();
+
+                    const okTipo   = !tipo   || cardTipo   === tipo;
+                    const okNombre = !buscar || cardNombre.includes(buscar);
+
+                    const mostrar = okTipo && okNombre;
+                    col.style.display = mostrar ? '' : 'none';
+                    if (mostrar) visibles++;
+                });
+
+                sinRes.style.display = visibles === 0 ? 'block' : 'none';
+            }
+
+            function limpiarFiltros() {
+                filtroTipo.value = '';
+                filtroBuscar.value = '';
+                filtrar();
+            }
+
+            filtroTipo.addEventListener('change', filtrar);
+            filtroBuscar.addEventListener('input', filtrar);
+            btnLimpiar.addEventListener('click', limpiarFiltros);
+        })();
+    </script>
+</main>
+</body>
+</html>

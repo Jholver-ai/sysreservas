@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Mis Reservas</title></head>
+<body>
+<main>
+    <div class="container py-5">
+
+        <!-- Header -->
+        <div class="ms-page-header">
+            <h1><i class="bi bi-calendar-check me-2"></i>Mis Reservas</h1>
+            <p>Historial de todas tus reservas</p>
+        </div>
+
+        <!-- Alertas flash -->
+        <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show alert-auto-close" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${mensajeExito}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMensaje}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${errorMensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Acción principal -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="text-muted" th:if="${!#lists.isEmpty(reservas)}">
+                <strong th:text="${#lists.size(reservas)}">0</strong> reserva(s) encontrada(s)
+            </span>
+            <span th:if="${#lists.isEmpty(reservas)}"></span>
+            <a th:href="@{/reserva/nueva}" class="btn btn-ms-primary">
+                <i class="bi bi-plus-circle me-2"></i>Nueva reserva
+            </a>
+        </div>
+
+        <!-- Tabla de reservas -->
+        <div class="card border-0 rounded-4 shadow-sm" th:if="${!#lists.isEmpty(reservas)}">
+            <div class="table-responsive">
+                <table class="table ms-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Cancha</th>
+                            <th>Fecha</th>
+                            <th>Horario</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${reservas}">
+                            <td class="fw-bold" th:text="${r.idReserva}">1</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${r.nombreCancha}">Cancha 1</div>
+                                <small class="text-muted" th:text="${r.tipoCancha}">FUTBOL</small>
+                            </td>
+                            <td th:text="${#temporals.format(r.fechaInicio, 'dd/MM/yyyy')}">01/01/2024</td>
+                            <td th:text="${#temporals.format(r.horaInicio,'HH:mm') + ' – ' + #temporals.format(r.horaFin,'HH:mm')}">08:00 – 10:00</td>
+                            <td class="fw-bold" th:text="|S/ ${#numbers.formatDecimal(r.montoTotal, 1, 2)}|">S/ 100.00</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-2"
+                                      th:classappend="|estado-${r.estado}|"
+                                      th:text="${r.estado}">PENDIENTE</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       th:href="@{/reserva/{id}(id=${r.idReserva})}"
+                                       data-bs-toggle="tooltip" title="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <form th:if="${r.estado.name() == 'PENDIENTE' or r.estado.name() == 'CONFIRMADA'}"
+                                          th:action="@{/reserva/{id}/cancelar(id=${r.idReserva})}"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirmarAccion('¿Cancelar esta reserva?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="tooltip" title="Cancelar reserva">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Estado vacío -->
+        <div th:if="${#lists.isEmpty(reservas)}" class="text-center py-5">
+            <div style="font-size:5rem; opacity:.3;">📅</div>
+            <h4 class="text-muted mt-3">Aún no tienes reservas</h4>
+            <p class="text-muted mb-4">¡Reserva una cancha y empieza a jugar!</p>
+            <a th:href="@{/reserva/canchas}" class="btn btn-ms-primary btn-lg">
+                <i class="bi bi-grid-3x3-gap me-2"></i>Ver canchas disponibles
+            </a>
+        </div>
+
+    </div>
+</main>
+</body>
+</html>

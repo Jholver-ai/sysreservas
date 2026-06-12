@@ -1,0 +1,820 @@
+/* ================================================================
+   MaxSport — Hoja de estilos principal
+   Bootstrap 5 como base + variables y overrides propios
+   Diseño diferenciado por rol para mejor UX
+   ================================================================ */
+
+/* ── Variables de la marca ──────────────────────────────────── */
+:root {
+  /* Colores principales */
+  --ms-azul:        #0f3460;
+  --ms-azul-medio:  #1e4d8c;
+  --ms-azul-claro:  #3b82f6;
+  --ms-rojo:        #e94560;
+  --ms-rojo-hover:  #dc2545;
+  --ms-verde:       #22c55e;
+  --ms-verde-hover: #16a34a;
+  --ms-amarillo:    #f59e0b;
+  --ms-naranja:     #ff6b35;
+  
+  /* Grises y neutros */
+  --ms-gris-claro:  #f8fafc;
+  --ms-gris-medio:  #e2e8f0;
+  --ms-texto:       #1e293b;
+  --ms-texto-light: #475569;
+  --ms-muted:       #64748b;
+  
+  /* Degradados */
+  --gradient-primary: linear-gradient(135deg, #0f3460 0%, #1e4d8c 60%, #3b82f6 100%);
+  --gradient-success: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  --gradient-danger:  linear-gradient(135deg, #e94560 0%, #dc2545 100%);
+  
+  /* Sombras */
+  --shadow-sm:  0 2px 8px rgba(0,0,0,.06);
+  --shadow-md:  0 4px 16px rgba(0,0,0,.08);
+  --shadow-lg:  0 8px 32px rgba(0,0,0,.12);
+  --shadow-xl:  0 16px 48px rgba(0,0,0,.15);
+  
+  /* Bootstrap override */
+  --bs-primary: var(--ms-azul);
+  --bs-border-radius: 12px;
+  --bs-border-radius-lg: 16px;
+  
+  /* Layout */
+  --navbar-height: 70px;
+  --sidebar-width: 260px;
+}
+
+/* ── Reset & base ───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--ms-gris-claro);
+  color: var(--ms-texto);
+  min-height: 100vh;
+}
+a { text-decoration: none; }
+a:hover { text-decoration: none; }
+
+/* ── Navbar MaxSport ────────────────────────────────────────── */
+.ms-navbar {
+  background: var(--ms-azul) !important;
+  min-height: var(--navbar-height);
+  box-shadow: 0 2px 16px rgba(0,0,0,.18);
+}
+.ms-navbar .navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: white !important;
+  letter-spacing: -.5px;
+}
+.ms-navbar .navbar-brand .brand-accent { color: var(--ms-rojo); }
+.ms-navbar .nav-link {
+  color: rgba(255,255,255,.85) !important;
+  font-weight: 500;
+  padding: .4rem .9rem !important;
+  border-radius: 6px;
+  transition: background .15s;
+}
+.ms-navbar .nav-link:hover,
+.ms-navbar .nav-link.active {
+  background: rgba(255,255,255,.12);
+  color: #fff !important;
+}
+.ms-navbar .nav-link .badge { vertical-align: middle; }
+.ms-navbar .dropdown-menu {
+  border: none;
+  box-shadow: 0 8px 32px rgba(0,0,0,.15);
+  border-radius: 10px;
+  padding: .4rem;
+}
+.ms-navbar .dropdown-item {
+  border-radius: 7px;
+  font-size: .92rem;
+  padding: .45rem .9rem;
+}
+.ms-navbar .dropdown-item:hover { background: #f0f6ff; color: var(--ms-azul); }
+.ms-navbar .navbar-toggler { border: none; color: white; }
+.ms-navbar .navbar-toggler-icon { filter: invert(1); }
+
+/* ── Hero (página inicio) ───────────────────────────────────── */
+.ms-hero {
+  background: linear-gradient(135deg, var(--ms-azul) 0%, #1e4d8c 60%, #0f3460 100%);
+  padding: 6rem 1rem 5rem;
+  position: relative;
+  overflow: hidden;
+}
+.ms-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.ms-hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; line-height: 1.15; }
+.ms-hero p  { font-size: 1.15rem; opacity: .9; }
+
+/* ── Cards de canchas ───────────────────────────────────────── */
+.cancha-card {
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 2px 16px rgba(0,0,0,.07);
+  transition: transform .2s, box-shadow .2s;
+  overflow: hidden;
+}
+.cancha-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 36px rgba(0,0,0,.13);
+}
+.cancha-card .card-img-top {
+  height: 180px;
+  object-fit: cover;
+  background: linear-gradient(135deg, #0f3460, #1e4d8c);
+}
+.cancha-card .card-body { padding: 1.3rem; }
+.cancha-card .card-title { font-weight: 800; color: var(--ms-azul); margin-bottom: .25rem; }
+.tipo-badge {
+  display: inline-block;
+  background: #e0e7ff; color: #3730a3;
+  padding: .18rem .7rem; border-radius: 20px;
+  font-size: .75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  margin-bottom: .7rem;
+}
+.precio-label {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--ms-azul);
+}
+.precio-label small { font-size: .8rem; font-weight: 400; color: var(--ms-muted); }
+
+/* ── Botones de marca ───────────────────────────────────────── */
+.btn-ms-primary {
+  background: var(--ms-azul);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  padding: .65rem 1.4rem;
+  transition: background .2s, transform .1s;
+}
+.btn-ms-primary:hover  { background: var(--ms-rojo); color: white; }
+.btn-ms-primary:active { transform: scale(.98); color: white; }
+
+.btn-ms-danger {
+  background: #ef4444; color: white; border: none;
+  border-radius: 8px; font-weight: 700; padding: .65rem 1.4rem;
+  transition: background .2s;
+}
+.btn-ms-danger:hover { background: #b91c1c; color: white; }
+
+.btn-ms-success {
+  background: #166534; color: white; border: none;
+  border-radius: 8px; font-weight: 700; padding: .65rem 1.4rem;
+  transition: background .2s;
+}
+.btn-ms-success:hover { background: #14532d; color: white; }
+
+/* ── Página de auth (login/registro) ────────────────────────── */
+.auth-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--ms-azul) 0%, #1e4d8c 100%);
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem 1rem;
+}
+.auth-card {
+  background: white;
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  width: 100%; max-width: 440px;
+  box-shadow: 0 24px 64px rgba(0,0,0,.25);
+}
+.auth-logo { text-align: center; margin-bottom: 2rem; }
+.auth-logo .logo-text { font-size: 2.2rem; font-weight: 900; color: var(--ms-azul); }
+.auth-logo .logo-text span { color: var(--ms-rojo); }
+.auth-logo p { color: var(--ms-muted); font-size: .9rem; margin-top: .3rem; }
+
+/* ── Badges de estado ───────────────────────────────────────── */
+.estado-PENDIENTE   { background: #fef9c3 !important; color: #854d0e !important; }
+.estado-CONFIRMADA  { background: #dcfce7 !important; color: #166534 !important; }
+.estado-COMPLETADA  { background: #dbeafe !important; color: #1e40af !important; }
+.estado-CANCELADA   { background: #fee2e2 !important; color: #991b1b !important; }
+.estado-PAGADO      { background: #dcfce7 !important; color: #166534 !important; }
+.estado-RECHAZADO   { background: #fee2e2 !important; color: #991b1b !important; }
+.estado-REEMBOLSADO { background: #dbeafe !important; color: #1e40af !important; }
+
+/* ── Tabla de datos ─────────────────────────────────────────── */
+.ms-table { border-radius: 12px; overflow: hidden; box-shadow: 0 2px 14px rgba(0,0,0,.06); }
+.ms-table thead tr { background: var(--ms-azul); }
+.ms-table thead th {
+  color: white; font-size: .8rem; text-transform: uppercase;
+  letter-spacing: .06em; border: none; padding: .9rem 1rem; font-weight: 600;
+}
+.ms-table tbody tr { vertical-align: middle; }
+.ms-table tbody tr:hover { background: #f8fafc; }
+.ms-table td { padding: .8rem 1rem; font-size: .9rem; border-color: #f1f5f9; }
+
+/* ── Estadísticas (dashboard) ───────────────────────────────── */
+.stat-card {
+  background: white;
+  border-radius: 14px;
+  padding: 1.4rem 1.6rem;
+  box-shadow: 0 2px 14px rgba(0,0,0,.07);
+  border-left: 4px solid transparent;
+  transition: transform .15s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card .stat-num  { font-size: 2.2rem; font-weight: 900; line-height: 1; }
+.stat-card .stat-label{ font-size: .8rem; color: var(--ms-muted); text-transform: uppercase; letter-spacing: .06em; margin-top: .3rem; }
+.stat-card.azul   { border-color: var(--ms-azul);    }
+.stat-card.verde  { border-color: var(--ms-verde);   }
+.stat-card.rojo   { border-color: #ef4444;           }
+.stat-card.naranja{ border-color: var(--ms-amarillo);}
+
+/* ── Selector de horario ────────────────────────────────────── */
+.horario-btn {
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  padding: .8rem .6rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .18s;
+  background: white;
+}
+.horario-btn:hover  { border-color: var(--ms-azul); background: #eff6ff; }
+.horario-btn.sel    { border-color: var(--ms-azul); background: var(--ms-azul); color: white; }
+.horario-btn .h-tiempo { font-weight: 700; font-size: .95rem; }
+.horario-btn .h-precio { font-size: .78rem; margin-top: .15rem; opacity: .8; }
+
+/* ── QR Pago ────────────────────────────────────────────────── */
+.qr-box {
+  border: 3px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 1.2rem;
+  display: inline-block;
+  box-shadow: 0 4px 24px rgba(0,0,0,.1);
+  background: white;
+}
+.qr-box img { display: block; width: 230px; height: 230px; }
+.numero-destino {
+  background: #f0fdf4; border: 1px solid #bbf7d0;
+  border-radius: 10px; padding: .8rem 1.2rem;
+}
+.codigo-ref {
+  background: #faf5ff; border: 1px solid #e9d5ff;
+  border-radius: 10px; padding: .7rem 1.2rem; text-align: center;
+}
+.codigo-ref .ref-value { font-size: 1.3rem; font-weight: 900; color: #5b21b6; letter-spacing: .1em; }
+
+/* ── Método de pago (selector) ──────────────────────────────── */
+.metodo-card {
+  border: 2.5px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 1.4rem .8rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .18s;
+  background: white;
+  position: relative;
+}
+.metodo-card:hover { border-color: var(--ms-azul); transform: translateY(-2px); }
+.metodo-card.sel   { border-color: var(--ms-azul); background: #eff6ff; }
+.metodo-card.sel::after {
+  content: '✓'; position: absolute; top: .4rem; right: .7rem;
+  font-weight: 900; color: var(--ms-azul); font-size: .85rem;
+}
+.metodo-card input[type=radio] { display: none; }
+.metodo-icono { font-size: 2.4rem; margin-bottom: .5rem; }
+.metodo-nombre{ font-weight: 700; font-size: 1rem; color: var(--ms-texto); }
+.metodo-desc  { font-size: .78rem; color: var(--ms-muted); margin-top: .15rem; }
+
+/* ── Página de confirmación ─────────────────────────────────── */
+.confirm-icon {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: #dcfce7; display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem; margin: 0 auto 1.2rem;
+}
+
+/* ── Breadcrumb ─────────────────────────────────────────────── */
+.ms-breadcrumb { font-size: .85rem; color: var(--ms-muted); margin-bottom: 1.4rem; }
+.ms-breadcrumb a { color: var(--ms-azul); }
+
+/* ── Page header ────────────────────────────────────────────── */
+.ms-page-header {
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 1.4rem 0;
+  margin-bottom: 2rem;
+}
+.ms-page-header h1 { font-size: 1.6rem; font-weight: 800; color: var(--ms-azul); margin: 0; }
+.ms-page-header p  { color: var(--ms-muted); margin: .2rem 0 0; font-size: .9rem; }
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.ms-footer {
+  background: var(--ms-azul);
+  color: rgba(255,255,255,.7);
+  padding: 2.5rem 0;
+  margin-top: 4rem;
+  font-size: .88rem;
+}
+.ms-footer a { color: rgba(255,255,255,.7); }
+.ms-footer a:hover { color: white; }
+.ms-footer .brand { font-size: 1.3rem; font-weight: 900; color: white; }
+.ms-footer .brand span { color: var(--ms-rojo); }
+
+/* ── Responsive tweaks ──────────────────────────────────────── */
+@media (max-width: 576px) {
+  .ms-hero { padding: 3.5rem 1rem 3rem; }
+  .auth-card { padding: 1.8rem 1.2rem; }
+  .qr-box img { width: 190px; height: 190px; }
+}
+
+
+/* ================================================================
+   DISEÑO ESPECÍFICO POR ROL
+   ================================================================ */
+
+/* ── CLIENTE: Experiencia moderna y amigable ─────────────────── */
+body.role-cliente {
+  background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
+}
+
+body.role-cliente .ms-navbar {
+  background: var(--gradient-primary) !important;
+  backdrop-filter: blur(10px);
+}
+
+/* Hero mejorado para clientes */
+.cliente-hero {
+  background: var(--gradient-primary);
+  padding: 4rem 1rem 3rem;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 30px 30px;
+  margin-bottom: 2rem;
+}
+
+.cliente-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  animation: float 20s infinite linear;
+}
+
+@keyframes float {
+  from { background-position: 0 0; }
+  to { background-position: 60px 60px; }
+}
+
+.cliente-hero h1 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 900;
+  color: white;
+  text-shadow: 0 2px 20px rgba(0,0,0,.2);
+}
+
+.cliente-hero p {
+  color: rgba(255,255,255,.9);
+  font-size: 1.1rem;
+}
+
+/* Cards de canchas mejoradas para clientes */
+.cancha-card-modern {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid transparent;
+}
+
+.cancha-card-modern:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--ms-azul-claro);
+}
+
+.cancha-card-modern .cancha-img-wrapper {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  background: var(--gradient-primary);
+}
+
+.cancha-card-modern .cancha-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s;
+}
+
+.cancha-card-modern:hover .cancha-img {
+  transform: scale(1.1);
+}
+
+.cancha-card-modern .cancha-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(255,255,255,.95);
+  padding: .4rem 1rem;
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  box-shadow: var(--shadow-md);
+}
+
+.cancha-card-modern .card-body {
+  padding: 1.5rem;
+}
+
+.cancha-card-modern .cancha-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--ms-azul);
+  margin-bottom: .5rem;
+}
+
+.cancha-card-modern .cancha-disponible {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--ms-verde);
+  font-size: .85rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.cancha-card-modern .cancha-disponible::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--ms-verde);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .5; }
+}
+
+.cancha-card-modern .precio-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 2px solid var(--ms-gris-medio);
+}
+
+.cancha-card-modern .precio-amount {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--ms-rojo);
+}
+
+.cancha-card-modern .precio-amount small {
+  font-size: .9rem;
+  font-weight: 400;
+  color: var(--ms-muted);
+}
+
+/* Botones mejorados para cliente */
+.btn-reservar {
+  background: var(--gradient-danger);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: .8rem 1.8rem;
+  font-weight: 800;
+  font-size: .95rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  transition: all .3s;
+  box-shadow: 0 4px 14px rgba(233, 69, 96, .3);
+}
+
+.btn-reservar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(233, 69, 96, .5);
+  color: white;
+}
+
+.btn-reservar:active {
+  transform: translateY(0);
+}
+
+/* Mis reservas - diseño tipo timeline */
+.reserva-timeline-item {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.2rem;
+  border-left: 4px solid var(--ms-azul);
+  transition: all .3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.reserva-timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--ms-azul);
+  transition: width .3s;
+}
+
+.reserva-timeline-item:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateX(5px);
+}
+
+.reserva-timeline-item:hover::before {
+  width: 8px;
+}
+
+.reserva-timeline-item.estado-CONFIRMADA::before { background: var(--ms-verde); }
+.reserva-timeline-item.estado-PENDIENTE::before { background: var(--ms-amarillo); }
+.reserva-timeline-item.estado-CANCELADA::before { background: var(--ms-muted); }
+
+/* ── EMPLEADO: Diseño funcional y eficiente ───────────────────── */
+body.role-empleado {
+  background: #f1f5f9;
+}
+
+body.role-empleado .ms-navbar {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
+}
+
+/* Dashboard compacto para empleado */
+.empleado-stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.2rem;
+  box-shadow: var(--shadow-sm);
+  border-left: 3px solid var(--ms-azul);
+  transition: transform .2s;
+}
+
+.empleado-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.empleado-stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--ms-azul);
+}
+
+.empleado-stat-card .stat-label {
+  font-size: .85rem;
+  color: var(--ms-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-top: .3rem;
+}
+
+/* Lista de tareas para empleado */
+.tarea-card {
+  background: white;
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  margin-bottom: .8rem;
+  box-shadow: var(--shadow-sm);
+  border-left: 3px solid transparent;
+  transition: all .2s;
+  cursor: pointer;
+}
+
+.tarea-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateX(5px);
+}
+
+.tarea-card.urgente { border-left-color: var(--ms-rojo); }
+.tarea-card.normal { border-left-color: var(--ms-azul); }
+
+/* ── ADMIN: Diseño profesional y analítico ──────────────────── */
+body.role-admin {
+  background: #fafbfc;
+}
+
+body.role-admin .ms-navbar {
+  background: var(--gradient-primary) !important;
+  border-bottom: 3px solid var(--ms-rojo);
+}
+
+/* Stats avanzados para admin */
+.admin-stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.8rem;
+  box-shadow: var(--shadow-md);
+  transition: all .3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  opacity: .1;
+  transform: translate(30%, -30%);
+}
+
+.admin-stat-card.primary::before { background: var(--ms-azul); }
+.admin-stat-card.success::before { background: var(--ms-verde); }
+.admin-stat-card.danger::before { background: var(--ms-rojo); }
+.admin-stat-card.warning::before { background: var(--ms-amarillo); }
+
+.admin-stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-xl);
+}
+
+.admin-stat-card .stat-icon {
+  font-size: 2.5rem;
+  margin-bottom: .8rem;
+  opacity: .8;
+}
+
+.admin-stat-card .stat-number {
+  font-size: 2.8rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: .5rem;
+}
+
+.admin-stat-card .stat-title {
+  font-size: .9rem;
+  color: var(--ms-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.admin-stat-card .stat-trend {
+  font-size: .85rem;
+  margin-top: .8rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--ms-gris-medio);
+}
+
+.trend-up {
+  color: var(--ms-verde);
+  font-weight: 700;
+}
+
+.trend-down {
+  color: var(--ms-rojo);
+  font-weight: 700;
+}
+
+/* Charts placeholder */
+.chart-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+  height: 100%;
+}
+
+.chart-card h5 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--ms-azul);
+  margin-bottom: 1.5rem;
+}
+
+/* ================================================================
+   COMPONENTES COMPARTIDOS MEJORADOS
+   ================================================================ */
+
+/* Loading spinner mejorado */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 52, 96, .95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(5px);
+}
+
+.spinner-modern {
+  width: 60px;
+  height: 60px;
+  border: 4px solid rgba(255,255,255,.2);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Alerts mejoradas */
+.alert-modern {
+  border: none;
+  border-radius: 12px;
+  padding: 1.2rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  border-left: 4px solid;
+}
+
+.alert-modern.alert-success {
+  background: #f0fdf4;
+  border-left-color: var(--ms-verde);
+  color: #166534;
+}
+
+.alert-modern.alert-danger {
+  background: #fef2f2;
+  border-left-color: var(--ms-rojo);
+  color: #991b1b;
+}
+
+.alert-modern.alert-warning {
+  background: #fffbeb;
+  border-left-color: var(--ms-amarillo);
+  color: #92400e;
+}
+
+.alert-modern.alert-info {
+  background: #eff6ff;
+  border-left-color: var(--ms-azul-claro);
+  color: #1e40af;
+}
+
+/* Inputs mejorados */
+.form-control-modern {
+  border: 2px solid var(--ms-gris-medio);
+  border-radius: 10px;
+  padding: .75rem 1rem;
+  font-size: .95rem;
+  transition: all .3s;
+}
+
+.form-control-modern:focus {
+  border-color: var(--ms-azul);
+  box-shadow: 0 0 0 3px rgba(15, 52, 96, .1);
+  outline: none;
+}
+
+/* Badges mejoradas */
+.badge-modern {
+  padding: .5rem 1rem;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: .8rem;
+  letter-spacing: .03em;
+}
+
+/* Floating action button (para cliente) */
+.fab-reservar {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--gradient-danger);
+  color: white;
+  border: none;
+  font-size: 1.5rem;
+  box-shadow: 0 6px 24px rgba(233, 69, 96, .4);
+  cursor: pointer;
+  transition: all .3s;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fab-reservar:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 32px rgba(233, 69, 96, .6);
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .cliente-hero { padding: 3rem 1rem 2rem; }
+  .cancha-card-modern .cancha-img-wrapper { height: 160px; }
+  .admin-stat-card { padding: 1.2rem; }
+  .admin-stat-card .stat-number { font-size: 2.2rem; }
+  .fab-reservar { bottom: 1.5rem; right: 1.5rem; width: 56px; height: 56px; }
+}

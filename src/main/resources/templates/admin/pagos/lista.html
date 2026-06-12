@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Gestión de Pagos</title></head>
+<body>
+<main>
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="ms-page-header">
+            <h1><i class="bi bi-credit-card me-2"></i>Gestión de Pagos</h1>
+            <p>Administra y verifica los pagos de las reservas</p>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show alert-auto-close" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${mensaje}">Mensaje</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card border-0 rounded-4 shadow-sm mb-4">
+            <div class="card-body p-3">
+                <form th:action="@{/admin/pagos}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small">Estado</label>
+                        <select class="form-select" name="estado">
+                            <option value="">Todos los estados</option>
+                            <option value="PENDIENTE" th:selected="${estado == 'PENDIENTE'}">Pendiente</option>
+                            <option value="PAGADO" th:selected="${estado == 'PAGADO'}">Pagado</option>
+                            <option value="RECHAZADO" th:selected="${estado == 'RECHAZADO'}">Rechazado</option>
+                            <option value="REEMBOLSADO" th:selected="${estado == 'REEMBOLSADO'}">Reembolsado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small">Método</label>
+                        <select class="form-select" name="metodo">
+                            <option value="">Todos los métodos</option>
+                            <option value="YAPE" th:selected="${metodo == 'YAPE'}">Yape</option>
+                            <option value="PLIN" th:selected="${metodo == 'PLIN'}">Plin</option>
+                            <option value="EFECTIVO" th:selected="${metodo == 'EFECTIVO'}">Efectivo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small">Buscar código</label>
+                        <input type="text" class="form-control" name="codigo" th:value="${codigo}" placeholder="REF123...">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-ms-primary w-100">
+                            <i class="bi bi-search me-2"></i>Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Resumen de estados -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm" style="border-left: 4px solid #fbbf24 !important;">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block">Pendientes</small>
+                                <h4 class="fw-bold mb-0" th:text="${pagosPendientes ?: 0}">0</h4>
+                            </div>
+                            <i class="bi bi-clock-history" style="font-size:2rem; opacity:0.2;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm" style="border-left: 4px solid #22c55e !important;">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block">Pagados</small>
+                                <h4 class="fw-bold mb-0" th:text="${pagosPagados ?: 0}">0</h4>
+                            </div>
+                            <i class="bi bi-check-circle" style="font-size:2rem; opacity:0.2;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm" style="border-left: 4px solid #ef4444 !important;">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block">Rechazados</small>
+                                <h4 class="fw-bold mb-0" th:text="${pagosRechazados ?: 0}">0</h4>
+                            </div>
+                            <i class="bi bi-x-circle" style="font-size:2rem; opacity:0.2;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm" style="border-left: 4px solid #0f3460 !important;">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block">Total Recaudado</small>
+                                <h4 class="fw-bold mb-0" th:text="|S/ ${#numbers.formatDecimal(totalRecaudado ?: 0, 1, 'POINT', 2, 'COMMA')}|">S/ 0</h4>
+                            </div>
+                            <i class="bi bi-cash-coin" style="font-size:2rem; opacity:0.2;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de pagos -->
+        <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table ms-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID Pago</th>
+                                <th>Reserva</th>
+                                <th>Cliente</th>
+                                <th>Monto</th>
+                                <th>Método</th>
+                                <th>Código</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="pago : ${pagos}">
+                                <td class="fw-bold" th:text="|#${pago.idPago}|">#1</td>
+                                <td>
+                                    <a th:href="@{/admin/reservas/{id}(id=${pago.idReserva})}"
+                                       class="text-decoration-none fw-bold"
+                                       style="color:var(--ms-azul);"
+                                       th:text="${pago.codigoReserva}">RES-1</a>
+                                </td>
+                                <td th:text="${pago.nombreUsuario}">Cliente</td>
+                                <td class="fw-bold" th:text="|S/ ${#numbers.formatDecimal(pago.monto, 1, 2)}|">S/ 100</td>
+                                <td>
+                                    <span th:switch="${pago.metodoPago?.name()}">
+                                        <span th:case="'YAPE'">💜 Yape</span>
+                                        <span th:case="'PLIN'">💙 Plin</span>
+                                        <span th:case="'EFECTIVO'">💵 Efectivo</span>
+                                        <span th:case="*" th:text="${pago.metodoPago}">—</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <code class="small" th:text="${pago.codigoReserva}">RES-1</code>
+                                </td>
+                                <td th:text="${#temporals.format(pago.fechaPago, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2"
+                                          th:classappend="|estado-${pago.estadoPago}|"
+                                          th:text="${pago.estadoPago}">PAGADO</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a th:href="@{/admin/pagos/{id}(id=${pago.idPago})}"
+                                           class="btn btn-sm btn-outline-primary"
+                                           data-bs-toggle="tooltip" title="Ver detalle">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form th:action="@{/admin/pagos/{id}/confirmar(id=${pago.idPago})}"
+                                              method="post"
+                                              th:if="${pago.estadoPago?.name() == 'PENDIENTE'}"
+                                              class="d-inline"
+                                              onsubmit="return confirmarAccion('¿Confirmar este pago?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-success"
+                                                    data-bs-toggle="tooltip" title="Confirmar">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                        <form th:action="@{/admin/pagos/{id}/rechazar(id=${pago.idPago})}"
+                                              method="post"
+                                              th:if="${pago.estadoPago?.name() == 'PENDIENTE'}"
+                                              class="d-inline"
+                                              onsubmit="return confirmarAccion('¿Rechazar este pago?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    data-bs-toggle="tooltip" title="Rechazar">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mensaje si no hay datos -->
+                <div th:if="${#lists.isEmpty(pagos)}" class="text-center py-5">
+                    <div style="font-size: 4rem; opacity: 0.3;">💳</div>
+                    <h5 class="text-muted mt-3">No se encontraron pagos</h5>
+                    <p class="text-muted">Intenta con diferentes filtros</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

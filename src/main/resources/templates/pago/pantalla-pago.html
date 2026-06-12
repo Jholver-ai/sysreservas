@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Pagar Reserva</title></head>
+<body>
+<main>
+    <div class="container py-5">
+
+        <!-- Alerta flash -->
+        <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show alert-auto-close" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${mensajeExito}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMensaje}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${errorMensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- ── Columna izquierda: info + instrucciones + admin ──── -->
+            <div class="col-lg-7">
+
+                <!-- Info del pago -->
+                <div class="card border-0 rounded-4 shadow-sm mb-3">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0" style="color:var(--ms-azul);">
+                                <i class="bi bi-receipt me-2"></i>Detalle del Pago
+                            </h5>
+                            <span class="badge rounded-pill px-3 py-2"
+                                  th:classappend="|estado-${pago.estadoPago}|"
+                                  th:text="${pago.estadoPago}">PENDIENTE</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <small class="text-muted d-block mb-1">Reserva</small>
+                                <div class="fw-bold" th:text="${pago.codigoReserva}">RES-1</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block mb-1">Cancha</small>
+                                <div class="fw-bold" th:text="${pago.nombreCancha}">Cancha 1</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block mb-1">Método</small>
+                                <div class="fw-bold" th:text="${pago.metodoPago}">YAPE</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block mb-1">Fecha</small>
+                                <div class="fw-bold"
+                                     th:text="${#temporals.format(pago.fechaPago,'dd/MM/yyyy HH:mm')}">
+                                </div>
+                            </div>
+                            <div class="col-12" th:if="${pago.numeroOperacion}">
+                                <small class="text-muted d-block mb-1">N° Operación</small>
+                                <div class="fw-bold" th:text="${pago.numeroOperacion}"></div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-5">Total</span>
+                            <span class="fw-black" style="font-size:2rem; color:var(--ms-azul);"
+                                  th:text="|S/ ${#numbers.formatDecimal(pago.monto,1,2)}|">S/ 100.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instrucciones (solo si tiene QR pendiente) -->
+                <div class="card border-0 rounded-4 shadow-sm mb-3"
+                     th:if="${pago.estadoPago.name() == 'PENDIENTE' and pago.qrBase64 != null}">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3" style="color:var(--ms-azul);">
+                            <i class="bi bi-info-circle me-2"></i>¿Cómo pagar?
+                        </h6>
+                        <ol class="mb-0" style="line-height:2;">
+                            <li>Abre tu app de <strong th:text="${pago.metodoPago}">Yape</strong></li>
+                            <li>Escanea el QR o ingresa el número de destino</li>
+                            <li>Coloca como referencia: <strong th:text="${pago.codigoReserva}">RES-1</strong></li>
+                            <li>Confirma el monto de <strong th:text="|S/ ${#numbers.formatDecimal(pago.monto,1,2)}|">S/ 100</strong></li>
+                            <li>Guarda el número de operación</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Panel ADMIN -->
+                <div th:if="${esAdmin}"
+                     class="card border-0 rounded-4 shadow-sm"
+                     style="background:#fff7ed; border:1px solid #fed7aa !important;">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3" style="color:#c2410c;">
+                            <i class="bi bi-gear me-2"></i>Gestión Admin
+                        </h6>
+
+                        <!-- Confirmar -->
+                        <form th:if="${pago.estadoPago.name() == 'PENDIENTE'}"
+                              th:action="@{/admin/pagos/{id}/confirmar(id=${pago.idPago})}"
+                              method="post" class="mb-3">
+                            <input type="text" name="numeroOperacion"
+                                   class="form-control form-control-sm mb-2"
+                                   placeholder="N° Operación Yape/Plin (opcional)">
+                            <input type="text" name="observaciones"
+                                   class="form-control form-control-sm mb-2"
+                                   placeholder="Observaciones (opcional)">
+                            <button type="submit" class="btn btn-ms-success w-100">
+                                <i class="bi bi-check-circle me-2"></i>Confirmar Pago
+                            </button>
+                        </form>
+
+                        <!-- Rechazar -->
+                        <form th:if="${pago.estadoPago.name() == 'PENDIENTE'}"
+                              th:action="@{/admin/pagos/{id}/rechazar(id=${pago.idPago})}"
+                              method="post" class="mb-3"
+                              onsubmit="return confirmarAccion('¿Rechazar este pago?')">
+                            <input type="text" name="observaciones"
+                                   class="form-control form-control-sm mb-2"
+                                   placeholder="Motivo del rechazo">
+                            <button type="submit" class="btn btn-ms-danger w-100">
+                                <i class="bi bi-x-circle me-2"></i>Rechazar Pago
+                            </button>
+                        </form>
+
+                        <!-- Reembolsar -->
+                        <form th:if="${pago.estadoPago.name() == 'PAGADO'}"
+                              th:action="@{/admin/pagos/{id}/reembolsar(id=${pago.idPago})}"
+                              method="post"
+                              onsubmit="return confirmarAccion('¿Marcar como reembolsado?')">
+                            <button type="submit" class="btn w-100"
+                                    style="background:#6366f1; color:white; font-weight:700;">
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>Reembolsar Pago
+                            </button>
+                        </form>
+
+                        <p th:if="${pago.estadoPago.name() == 'RECHAZADO' or pago.estadoPago.name() == 'REEMBOLSADO'}"
+                           class="text-muted small text-center mb-0">
+                            Estado final — sin acciones disponibles.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Volver (cliente) -->
+                <div th:unless="${esAdmin}" class="mt-3">
+                    <a th:href="@{/reserva/mis-reservas}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Volver a Mis Reservas
+                    </a>
+                </div>
+            </div>
+
+            <!-- ── Columna derecha: QR o efectivo ──────────────────── -->
+            <div class="col-lg-5">
+
+                <!-- QR para Yape / Plin -->
+                <div class="card border-0 rounded-4 shadow-sm text-center"
+                     th:if="${pago.qrBase64 != null}">
+                    <div class="card-body p-4">
+
+                        <!-- Timer (solo si PENDIENTE) -->
+                        <div th:if="${pago.estadoPago.name() == 'PENDIENTE'}"
+                             class="badge rounded-pill px-4 py-2 mb-3"
+                             style="background:#fef3c7; color:#92400e; font-size:.9rem;">
+                            <i class="bi bi-clock me-2"></i>Expira en: <span id="cronometro">15:00</span>
+                        </div>
+
+                        <h6 class="fw-bold mb-1" style="color:var(--ms-azul);"
+                            th:text="|Paga con ${pago.metodoPago}|">Paga con Yape</h6>
+                        <p class="text-muted small mb-3">Escanea el QR con tu app</p>
+
+                        <!-- Número de destino -->
+                        <div class="numero-destino mb-3">
+                            <div class="small text-muted mb-1">Número de destino</div>
+                            <div class="fw-black fs-5" style="color:#166534;"
+                                 th:text="${pago.numeroDestino}">999 000 001</div>
+                        </div>
+
+                        <!-- Código de referencia -->
+                        <div class="codigo-ref mb-3">
+                            <div class="small text-muted mb-1">Referencia / Código</div>
+                            <div class="ref-value" th:text="${pago.codigoReserva}">RES-1</div>
+                        </div>
+
+                        <!-- Imagen QR -->
+                        <div class="qr-box mx-auto mb-3">
+                            <img th:src="|data:image/png;base64,${pago.qrBase64}|"
+                                 alt="Código QR de pago">
+                        </div>
+
+                        <!-- Monto destacado -->
+                        <div class="fw-black" style="font-size:2rem; color:var(--ms-azul);"
+                             th:text="|S/ ${#numbers.formatDecimal(pago.monto,1,2)}|">S/ 100.00</div>
+                    </div>
+                </div>
+
+                <!-- Efectivo (sin QR) -->
+                <div class="card border-0 rounded-4 shadow-sm text-center"
+                     th:if="${pago.qrBase64 == null}">
+                    <div class="card-body p-5">
+                        <div style="font-size:4rem; margin-bottom:1rem;">💵</div>
+                        <h5 class="fw-bold mb-3">Pago en Efectivo</h5>
+                        <p class="text-muted mb-4">
+                            Acércate al local con tu código de reserva y paga el monto indicado.
+                        </p>
+                        <div class="codigo-ref mb-3">
+                            <div class="small text-muted mb-1">Tu código</div>
+                            <div class="ref-value" th:text="${pago.codigoReserva}">RES-1</div>
+                        </div>
+                        <div class="fw-black" style="font-size:2rem; color:var(--ms-azul);"
+                             th:text="|S/ ${#numbers.formatDecimal(pago.monto,1,2)}|">S/ 100.00</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Timer script -->
+    <script th:if="${pago.estadoPago.name() == 'PENDIENTE' and pago.qrBase64 != null}">
+        document.addEventListener('DOMContentLoaded', () => iniciarTemporizadorQr('cronometro', 15));
+    </script>
+</main>
+</body>
+</html>

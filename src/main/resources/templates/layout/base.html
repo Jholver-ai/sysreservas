@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(titulo, contenido)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' — MaxSport'">MaxSport</title>
+
+    <!-- Bootstrap 5 CSS (local) -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+
+    <!-- Bootstrap Icons (local) -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap-icons.min.css}">
+
+    <!-- MaxSport CSS propio -->
+    <link rel="stylesheet" th:href="@{/css/maxsport.css}">
+
+    <!-- Slot para CSS adicional por página -->
+    <th:block th:replace="${headExtra} ?: ~{}"></th:block>
+</head>
+<body th:classappend="${#authorization.expression('hasRole(''ROLE_CLIENTE'')')} ? 'role-cliente' : 
+                       (${#authorization.expression('hasRole(''ROLE_EMPLEADO'')')} ? 'role-empleado' :
+                       (${#authorization.expression('hasRole(''ROLE_ADMIN'')')} ? 'role-admin' : ''))">
+
+<!-- ══════════════════════════════════════════════════════════
+     NAVBAR — cambia según el rol del usuario autenticado
+     sec:authorize evalúa la expresión SpEL de Spring Security
+     ══════════════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg ms-navbar sticky-top">
+    <div class="container">
+
+        <!-- Logo / Marca -->
+        <a class="navbar-brand" th:href="@{/}">
+            Max<span class="brand-accent">Sport</span>
+        </a>
+
+        <!-- Botón hamburguesa (móvil) -->
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarMain"
+                aria-controls="navbarMain" aria-expanded="false" aria-label="Menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMain">
+
+            <!-- ── Links para usuarios NO autenticados ──────────── -->
+            <ul class="navbar-nav me-auto gap-1" sec:authorize="isAnonymous()">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}">
+                        <i class="bi bi-house-door me-1"></i>Inicio
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/reserva/canchas}">
+                        <i class="bi bi-grid-3x3-gap me-1"></i>Canchas
+                    </a>
+                </li>
+            </ul>
+
+            <!-- ── Links para CLIENTE ───────────────────────────── -->
+            <ul class="navbar-nav me-auto gap-1" sec:authorize="hasRole('ROLE_CLIENTE')">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/reserva/canchas}">
+                        <i class="bi bi-grid-3x3-gap me-1"></i>Canchas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/reserva/nueva}">
+                        <i class="bi bi-plus-circle me-1"></i>Reservar
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/reserva/mis-reservas}">
+                        <i class="bi bi-calendar-check me-1"></i>Mis Reservas
+                    </a>
+                </li>
+            </ul>
+
+            <!-- ── Links para EMPLEADO ──────────────────────────── -->
+            <ul class="navbar-nav me-auto gap-1" sec:authorize="hasRole('ROLE_EMPLEADO')">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/reservas}">
+                        <i class="bi bi-calendar-check me-1"></i>Reservas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/pagos}">
+                        <i class="bi bi-credit-card me-1"></i>Pagos
+                    </a>
+                </li>
+            </ul>
+
+            <!-- ── Links para ADMIN ──────────────────────────────── -->
+            <ul class="navbar-nav me-auto gap-1" sec:authorize="hasRole('ROLE_ADMIN')">
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/dashboard}">
+                        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                    </a>
+                </li>
+                <!-- Gestionar sistema (dropdown) -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#"
+                       data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-gear me-1"></i>Gestionar
+                    </a>
+                    <ul class="dropdown-menu shadow-sm">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/admin/reservas}">
+                                <i class="bi bi-calendar-check me-2"></i>Reservas
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/admin/pagos}">
+                                <i class="bi bi-credit-card me-2"></i>Pagos
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/reserva/canchas}">
+                                <i class="bi bi-grid-3x3-gap me-2"></i>Canchas
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <!-- Reportes (dropdown con descargas Excel) -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#"
+                       data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-file-earmark-excel me-1"></i>Reportes
+                    </a>
+                    <ul class="dropdown-menu shadow-sm">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/admin/reportes}">
+                                <i class="bi bi-bar-chart me-2"></i>Panel de Reportes
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/admin/reportes/reservas}">
+                                <i class="bi bi-download me-2"></i>Excel Reservas
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/admin/reportes/ingresos}">
+                                <i class="bi bi-download me-2"></i>Excel Ingresos
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/admin/reportes/ocupacion}">
+                                <i class="bi bi-download me-2"></i>Excel Ocupación
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+
+            <!-- ── Sección derecha: usuario autenticado ──────────── -->
+            <ul class="navbar-nav ms-auto gap-1">
+
+                <!-- Usuario autenticado: avatar + nombre + logout -->
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-2"
+                       href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="rounded-circle bg-white text-primary d-flex align-items-center
+                                     justify-content-center fw-bold"
+                              style="width:30px;height:30px;font-size:.8rem;color:var(--ms-azul)!important;">
+                            <!-- Inicial del usuario -->
+                            <span sec:authentication="name"
+                                  th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</span>
+                        </span>
+                        <span class="d-none d-lg-inline" sec:authentication="name">Usuario</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li class="dropdown-header text-muted" sec:authorize="hasRole('ROLE_ADMIN')">
+                            <i class="bi bi-shield-check me-1 text-danger"></i>Administrador
+                        </li>
+                        <li class="dropdown-header text-muted" sec:authorize="hasRole('ROLE_EMPLEADO')">
+                            <i class="bi bi-briefcase me-1 text-info"></i>Empleado
+                        </li>
+                        <li class="dropdown-header text-muted" sec:authorize="hasRole('ROLE_CLIENTE')">
+                            <i class="bi bi-person me-1"></i>Cliente
+                        </li>
+                        <li><hr class="dropdown-divider m-1"></li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/reserva/mis-reservas}"
+                               sec:authorize="hasRole('ROLE_CLIENTE')">
+                                <i class="bi bi-calendar-check me-2"></i>Mis Reservas
+                            </a>
+                        </li>
+                        <li>
+                            <!-- Logout via POST (requerido por Spring Security + CSRF) -->
+                            <a class="dropdown-item text-danger" href="#"
+                               id="btnCerrarSesion">
+                                <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Botones para anónimos -->
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="nav-link" th:href="@{/login}">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Ingresar
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="btn btn-ms-primary btn-sm ms-2" th:href="@{/registro}">
+                        Registrarse
+                    </a>
+                </li>
+            </ul>
+
+        </div><!-- /navbar-collapse -->
+    </div><!-- /container -->
+</nav>
+
+<!-- ══ Contenido principal ══════════════════════════════════════ -->
+<main th:replace="${contenido}">
+    <!-- Cada página inyecta su contenido aquí -->
+</main>
+
+<!-- ══ Footer ═══════════════════════════════════════════════════ -->
+<footer class="ms-footer">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-4 mb-3 mb-md-0">
+                <div class="brand">Max<span>Sport</span></div>
+                <div class="mt-1">Sistema de Reserva de Canchas Deportivas</div>
+            </div>
+            <div class="col-md-4 text-md-center mb-3 mb-md-0">
+                <a th:href="@{/reserva/canchas}" class="me-3">Canchas</a>
+                <a th:href="@{/login}">Ingresar</a>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <small>&copy; <span th:text="${#dates.year(#dates.createNow())}">2024</span>
+                MaxSport. Todos los derechos reservados.</small>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Form oculto para logout (POST requerido por Spring Security + CSRF) -->
+<form id="logoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
+
+<!-- Bootstrap 5 JS Bundle (local, incluye Popper) -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+
+<!-- MaxSport JS global -->
+<script th:src="@{/js/maxsport.js}"></script>
+
+<!-- Slot para JS adicional por página -->
+<th:block th:replace="${scriptExtra} ?: ~{}"></th:block>
+
+<!-- Logout handler -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('btnCerrarSesion');
+    if (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        document.getElementById('logoutForm').submit();
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

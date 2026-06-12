@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>404 — No Encontrado</title></head>
+<body>
+<main>
+    <div class="d-flex align-items-center justify-content-center" style="min-height: 70vh;">
+        <div class="text-center" style="max-width: 480px;">
+            <div style="font-size: 6rem; font-weight: 900; color: var(--ms-amarillo); line-height: 1;">404</div>
+            <h2 class="fw-bold mt-2 mb-3" style="color: var(--ms-texto);">Recurso no encontrado</h2>
+            <p class="text-muted mb-4"
+               th:text="${mensaje ?: 'La página que buscas no existe o fue movida.'}"></p>
+            <div class="d-flex flex-wrap gap-3 justify-content-center">
+                <a th:href="@{/}" class="btn btn-ms-primary">
+                    <i class="bi bi-house me-2"></i>Volver al inicio
+                </a>
+                <a th:href="@{/reserva/canchas}" class="btn btn-outline-primary">
+                    <i class="bi bi-grid-3x3-gap me-2"></i>Ver canchas
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+    horarios.html — Fragmento Thymeleaf
+    ─────────────────────────────────────────────────────────────────────────
+    Este archivo contiene un fragmento (th:fragment="lista") que se carga
+    dinámicamente en la vista nueva.html mediante fetch() en JavaScript.
+
+    El controlador retorna: "reserva/horarios :: lista"
+    Thymeleaf extrae solo ese fragmento y lo envía como HTML parcial.
+    ─────────────────────────────────────────────────────────────────────────
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    th:fragment="lista" — define el fragmento que se extrae.
+    Este div se retorna como respuesta parcial al fetch() del JS.
+-->
+<div th:fragment="lista">
+
+    <!-- Si hay horarios disponibles, renderiza los botones -->
+    <th:block th:if="${not #lists.isEmpty(horarios)}">
+
+        <!--
+            th:each="h : ${horarios}" → itera sobre la lista de ReservaDTO
+            Cada botón llama a seleccionarHorario() con los datos del horario.
+            th:onclick pasa los datos del horario como parámetros JS.
+        -->
+        <div class="horario-btn"
+             th:each="h : ${horarios}"
+             th:onclick="|seleccionarHorario(this,
+                           ${h.idHorario},
+                           '${#temporals.format(h.horaInicio, 'HH:mm')}',
+                           '${#temporals.format(h.horaFin,    'HH:mm')}',
+                           ${h.precioHora})|"
+             role="button"
+             tabindex="0">
+
+            <div class="h-tiempo"
+                 th:text="${#temporals.format(h.horaInicio,'HH:mm') + ' – ' + #temporals.format(h.horaFin,'HH:mm')}">
+            </div>
+            <div class="h-precio"
+                 th:text="${'S/ ' + #numbers.formatDecimal(h.precioHora,1,2)}">
+            </div>
+        </div>
+
+    </th:block>
+
+    <!-- Mensaje si no hay horarios disponibles -->
+    <th:block th:if="${#lists.isEmpty(horarios)}">
+        <!-- Fragmento vacío → el JS detecta string vacío y muestra mensaje -->
+    </th:block>
+
+</div>
+
+</body>
+</html>

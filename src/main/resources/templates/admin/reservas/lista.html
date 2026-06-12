@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Gestión de Reservas</title></head>
+<body>
+<main>
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="ms-page-header">
+            <h1><i class="bi bi-calendar-check me-2"></i>Gestión de Reservas</h1>
+            <p>Administra todas las reservas del sistema</p>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show alert-auto-close" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${mensaje}">Mensaje</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card border-0 rounded-4 shadow-sm mb-4">
+            <div class="card-body p-3">
+                <form th:action="@{/admin/reservas}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small">Estado</label>
+                        <select class="form-select" name="estado">
+                            <option value="">Todos los estados</option>
+                            <option value="PENDIENTE" th:selected="${estado == 'PENDIENTE'}">Pendiente</option>
+                            <option value="CONFIRMADA" th:selected="${estado == 'CONFIRMADA'}">Confirmada</option>
+                            <option value="COMPLETADA" th:selected="${estado == 'COMPLETADA'}">Completada</option>
+                            <option value="CANCELADA" th:selected="${estado == 'CANCELADA'}">Cancelada</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small">Fecha desde</label>
+                        <input type="date" class="form-control" name="fechaDesde" th:value="${fechaDesde}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small">Fecha hasta</label>
+                        <input type="date" class="form-control" name="fechaHasta" th:value="${fechaHasta}">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-ms-primary w-100">
+                            <i class="bi bi-search me-2"></i>Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tabla de reservas -->
+        <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table ms-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Cancha</th>
+                                <th>Fecha</th>
+                                <th>Horario</th>
+                                <th>Monto</th>
+                                <th>Estado</th>
+                                <th>Pago</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="reserva : ${reservas}">
+                                <td class="fw-bold" th:text="|#${reserva.idReserva}|">#123</td>
+                                <td>
+                                    <div th:text="${reserva.nombreUsuario}">Cliente</div>
+                                    <small class="text-muted" th:text="${reserva.correoUsuario}">email</small>
+                                </td>
+                                <td th:text="${reserva.nombreCancha}">Cancha 1</td>
+                                <td th:text="${#temporals.format(reserva.fechaHorario, 'dd/MM/yyyy')}">01/01/2024</td>
+                                <td th:text="${#temporals.format(reserva.horaInicio,'HH:mm') + ' – ' + #temporals.format(reserva.horaFin,'HH:mm')}">08:00 – 10:00</td>
+                                <td class="fw-bold" th:text="|S/ ${#numbers.formatDecimal(reserva.montoTotal, 1, 2)}|">S/ 100</td>
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2"
+                                          th:classappend="|estado-${reserva.estado}|"
+                                          th:text="${reserva.estado}">CONFIRMADA</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a th:href="@{/admin/reservas/{id}(id=${reserva.idReserva})}"
+                                           class="btn btn-sm btn-outline-primary"
+                                           data-bs-toggle="tooltip" title="Ver detalle">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form th:if="${reserva.estado.name() == 'CONFIRMADA' or reserva.estado.name() == 'PENDIENTE'}"
+                                              th:action="@{/admin/reservas/{id}/cancelar(id=${reserva.idReserva})}"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirmarAccion('¿Cancelar esta reserva?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    data-bs-toggle="tooltip" title="Cancelar">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mensaje si no hay datos -->
+                <div th:if="${#lists.isEmpty(reservas)}" class="text-center py-5">
+                    <div style="font-size: 4rem; opacity: 0.3;">📅</div>
+                    <h5 class="text-muted mt-3">No se encontraron reservas</h5>
+                    <p class="text-muted">Intenta con diferentes filtros</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paginación -->
+        <div class="text-center mt-4" th:if="${totalPages > 1}">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/reservas(page=${currentPage - 1}, estado=${estado}, fechaDesde=${fechaDesde}, fechaHasta=${fechaHasta})}">
+                            Anterior
+                        </a>
+                    </li>
+                    <li class="page-item" 
+                        th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:classappend="${i == currentPage} ? 'active'">
+                        <a class="page-link" 
+                           th:href="@{/admin/reservas(page=${i}, estado=${estado}, fechaDesde=${fechaDesde}, fechaHasta=${fechaHasta})}" 
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/reservas(page=${currentPage + 1}, estado=${estado}, fechaDesde=${fechaDesde}, fechaHasta=${fechaHasta})}">
+                            Siguiente
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</main>
+</body>
+</html>

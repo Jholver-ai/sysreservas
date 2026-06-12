@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Dashboard Administrativo</title></head>
+<body>
+<main>
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="ms-page-header">
+            <h1><i class="bi bi-speedometer2 me-2"></i>Dashboard Administrativo</h1>
+            <p>Vista general del sistema de reservas</p>
+        </div>
+
+        <!-- Estadísticas principales -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card azul">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="stat-num" style="color:var(--ms-azul);" th:text="${totalReservas ?: 0}">0</div>
+                            <div class="stat-label">Total Reservas</div>
+                        </div>
+                        <div style="font-size:2.5rem; opacity:0.2;">📅</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card verde">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="stat-num" style="color:var(--ms-verde);" th:text="|S/ ${#numbers.formatDecimal(ingresoTotal ?: 0, 1, 2)}|">S/ 0.00</div>
+                            <div class="stat-label">Ingresos Totales</div>
+                        </div>
+                        <div style="font-size:2.5rem; opacity:0.2;">💰</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card naranja">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="stat-num" style="color:var(--ms-amarillo);" th:text="${reservasPendientes ?: 0}">0</div>
+                            <div class="stat-label">Pendientes</div>
+                        </div>
+                        <div style="font-size:2.5rem; opacity:0.2;">⏱️</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card rojo">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="stat-num" style="color:#ef4444;" th:text="${totalCanchas ?: 0}">0</div>
+                            <div class="stat-label">Canchas Activas</div>
+                        </div>
+                        <div style="font-size:2.5rem; opacity:0.2;">🏟️</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones rápidas -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-4">
+                <div class="card border-0 rounded-4 shadow-sm h-100">
+                    <div class="card-body p-4 text-center">
+                        <div style="font-size:3rem; margin-bottom:1rem;">📋</div>
+                        <h5 class="fw-bold mb-2">Gestionar Reservas</h5>
+                        <p class="text-muted small">Ver, editar y cancelar reservas</p>
+                        <a th:href="@{/admin/reservas}" class="btn btn-ms-primary">
+                            <i class="bi bi-calendar-check me-2"></i>Ver reservas
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 rounded-4 shadow-sm h-100">
+                    <div class="card-body p-4 text-center">
+                        <div style="font-size:3rem; margin-bottom:1rem;">💳</div>
+                        <h5 class="fw-bold mb-2">Gestionar Pagos</h5>
+                        <p class="text-muted small">Verificar y confirmar pagos</p>
+                        <a th:href="@{/admin/pagos}" class="btn btn-ms-primary">
+                            <i class="bi bi-credit-card me-2"></i>Ver pagos
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 rounded-4 shadow-sm h-100">
+                    <div class="card-body p-4 text-center">
+                        <div style="font-size:3rem; margin-bottom:1rem;">📊</div>
+                        <h5 class="fw-bold mb-2">Reportes</h5>
+                        <p class="text-muted small">Descargar reportes en Excel</p>
+                        <a th:href="@{/admin/reportes}" class="btn btn-ms-primary">
+                            <i class="bi bi-file-earmark-excel me-2"></i>Ver reportes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reservas recientes -->
+        <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0" style="color:var(--ms-azul);">
+                        <i class="bi bi-clock-history me-2"></i>Reservas Recientes
+                    </h5>
+                    <a th:href="@{/admin/reservas}" class="btn btn-sm btn-outline-primary">
+                        Ver todas <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="table-responsive" th:if="${reservasRecientes != null and !#lists.isEmpty(reservasRecientes)}">
+                    <table class="table ms-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Cancha</th>
+                                <th>Fecha</th>
+                                <th>Horario</th>
+                                <th>Monto</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="reserva : ${reservasRecientes}">
+                                <td class="fw-bold" th:text="|#${reserva.idReserva}|">#123</td>
+                                <td th:text="${reserva.nombreUsuario}">Cliente</td>
+                                <td th:text="${reserva.nombreCancha}">Cancha 1</td>
+                                <td th:text="${#temporals.format(reserva.fechaHorario, 'dd/MM/yyyy')}">01/01/2024</td>
+                                <td th:text="${#temporals.format(reserva.horaInicio,'HH:mm') + ' – ' + #temporals.format(reserva.horaFin,'HH:mm')}">08:00 – 10:00</td>
+                                <td class="fw-bold" th:text="|S/ ${#numbers.formatDecimal(reserva.montoTotal, 1, 2)}|">S/ 100</td>
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2"
+                                          th:classappend="|estado-${reserva.estado}|"
+                                          th:text="${reserva.estado}">PENDIENTE</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/admin/reservas/{id}(id=${reserva.idReserva})}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       data-bs-toggle="tooltip" title="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${reservasRecientes == null or #lists.isEmpty(reservasRecientes)}" class="text-center py-4">
+                    <div class="text-muted">No hay reservas recientes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

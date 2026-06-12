@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Inicio</title></head>
+<body>
+<main>
+
+    <!-- ══ HERO ═══════════════════════════════════════════════════════ -->
+    <section class="ms-hero text-white position-relative">
+        <div class="container py-3">
+            <div class="row align-items-center gy-4">
+                <div class="col-lg-6">
+                    <span class="badge rounded-pill mb-3 px-3 py-2"
+                          style="background:rgba(233,69,96,.25);color:#fca5a5;font-size:.85rem;">
+                        ⚡ Reserva en menos de 2 minutos
+                    </span>
+                    <h1 class="fw-black text-white mb-3">
+                        La cancha que quieres,<br>
+                        <span style="color:#e94560;">cuando la quieres</span>
+                    </h1>
+                    <p class="mb-4 opacity-90" style="font-size:1.1rem;">
+                        Reserva canchas de fútbol, tenis, básquet y más. Paga con Yape,
+                        Plin o efectivo y confirma en segundos.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a th:href="@{/reserva/canchas}"
+                           class="btn btn-ms-primary btn-lg px-4">
+                            <i class="bi bi-calendar-plus me-2"></i>Ver canchas
+                        </a>
+                        <a th:href="@{/registro}"
+                           class="btn btn-outline-light btn-lg px-4"
+                           sec:authorize="isAnonymous()">
+                            Crear cuenta gratis
+                        </a>
+                        <a th:href="@{/reserva/nueva}"
+                           class="btn btn-outline-light btn-lg px-4"
+                           sec:authorize="isAuthenticated()">
+                            <i class="bi bi-plus-circle me-1"></i>Nueva reserva
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <!-- Ilustración decorativa -->
+                    <div class="d-inline-flex flex-wrap gap-3 justify-content-center">
+                        <div class="rounded-4 p-4 text-center"
+                             style="background:rgba(255,255,255,.1);backdrop-filter:blur(8px);width:130px;">
+                            <div style="font-size:2.5rem;">⚽</div>
+                            <div class="fw-bold mt-1">Fútbol</div>
+                        </div>
+                        <div class="rounded-4 p-4 text-center"
+                             style="background:rgba(255,255,255,.1);backdrop-filter:blur(8px);width:130px;">
+                            <div style="font-size:2.5rem;">🎾</div>
+                            <div class="fw-bold mt-1">Tenis</div>
+                        </div>
+                        <div class="rounded-4 p-4 text-center"
+                             style="background:rgba(255,255,255,.1);backdrop-filter:blur(8px);width:130px;">
+                            <div style="font-size:2.5rem;">🏀</div>
+                            <div class="fw-bold mt-1">Básquet</div>
+                        </div>
+                        <div class="rounded-4 p-4 text-center"
+                             style="background:rgba(255,255,255,.1);backdrop-filter:blur(8px);width:130px;">
+                            <div style="font-size:2.5rem;">🏐</div>
+                            <div class="fw-bold mt-1">Vóley</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ CÓMO FUNCIONA ═══════════════════════════════════════════════ -->
+    <section class="py-5 bg-white">
+        <div class="container">
+            <h2 class="text-center fw-black mb-1" style="color:var(--ms-azul);">¿Cómo funciona?</h2>
+            <p class="text-center text-muted mb-5">Reservar es muy simple, solo sigue estos pasos</p>
+            <div class="row g-4 text-center">
+                <div class="col-md-4">
+                    <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center fw-black"
+                         style="width:64px;height:64px;background:#e0e7ff;color:var(--ms-azul);font-size:1.4rem;">1</div>
+                    <h5 class="fw-bold">Elige tu cancha</h5>
+                    <p class="text-muted">Explora el catálogo y selecciona el deporte y la cancha que prefieras.</p>
+                </div>
+                <div class="col-md-4">
+                    <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center fw-black"
+                         style="width:64px;height:64px;background:#fce7f3;color:var(--ms-rojo);font-size:1.4rem;">2</div>
+                    <h5 class="fw-bold">Selecciona el horario</h5>
+                    <p class="text-muted">Consulta los horarios disponibles y elige el que más te convenga.</p>
+                </div>
+                <div class="col-md-4">
+                    <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center fw-black"
+                         style="width:64px;height:64px;background:#dcfce7;color:#166534;font-size:1.4rem;">3</div>
+                    <h5 class="fw-bold">Paga y juega</h5>
+                    <p class="text-muted">Paga con Yape, Plin o efectivo. ¡Listo para jugar!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ CARACTERÍSTICAS ════════════════════════════════════════════ -->
+    <section class="py-5" style="background:var(--ms-gris-claro)">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="card border-0 rounded-4 h-100 shadow-sm text-center p-4">
+                        <div style="font-size:2.5rem;">📅</div>
+                        <h6 class="fw-bold mt-3">Reserva 24/7</h6>
+                        <p class="text-muted small mb-0">Disponible cualquier día, a cualquier hora desde tu celular.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card border-0 rounded-4 h-100 shadow-sm text-center p-4">
+                        <div style="font-size:2.5rem;">⚡</div>
+                        <h6 class="fw-bold mt-3">Confirmación inmediata</h6>
+                        <p class="text-muted small mb-0">Tu reserva se confirma al instante, sin esperas ni llamadas.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card border-0 rounded-4 h-100 shadow-sm text-center p-4">
+                        <div style="font-size:2.5rem;">💜</div>
+                        <h6 class="fw-bold mt-3">Paga con Yape</h6>
+                        <p class="text-muted small mb-0">Acepta Yape, Plin y efectivo. Sin complicaciones.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card border-0 rounded-4 h-100 shadow-sm text-center p-4">
+                        <div style="font-size:2.5rem;">🔒</div>
+                        <h6 class="fw-bold mt-3">100% seguro</h6>
+                        <p class="text-muted small mb-0">Tu información está protegida. Solo tú ves tus reservas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ CTA FINAL ══════════════════════════════════════════════════ -->
+    <section class="py-5 text-center" style="background:var(--ms-azul);">
+        <div class="container">
+            <h2 class="text-white fw-black mb-2">¿Listo para jugar?</h2>
+            <p class="text-white opacity-75 mb-4">Únete y reserva tu cancha hoy mismo.</p>
+            <a th:href="@{/registro}" class="btn btn-light btn-lg px-5 fw-bold me-3"
+               sec:authorize="isAnonymous()">Crear cuenta gratis</a>
+            <a th:href="@{/reserva/canchas}" class="btn btn-outline-light btn-lg px-5 fw-bold">
+                Ver canchas
+            </a>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

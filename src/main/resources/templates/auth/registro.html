@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Registro</title></head>
+<body>
+<main>
+    <div class="auth-wrapper">
+        <div class="auth-card" style="max-width: 480px;">
+
+            <!-- Logo -->
+            <div class="auth-logo">
+                <div class="logo-text">Max<span>Sport</span></div>
+                <p>Crea tu cuenta gratis y empieza a reservar</p>
+            </div>
+
+            <!-- Alerta de error -->
+            <div class="alert alert-danger d-flex align-items-center gap-2 py-2"
+                 th:if="${error}" role="alert">
+                <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                <span th:text="${error}">Error</span>
+            </div>
+
+            <!-- Alerta de info (redirección desde login) -->
+            <div class="alert alert-info d-flex align-items-center gap-2 py-2"
+                 th:if="${mensaje}" role="alert">
+                <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+                <span th:text="${mensaje}">Mensaje</span>
+            </div>
+
+            <!-- Formulario de registro -->
+            <form th:action="@{/registro}" method="post" th:object="${registroDTO}"
+                  novalidate>
+
+                <!-- Nombre completo -->
+                <div class="mb-3">
+                    <label for="nombre" class="form-label fw-semibold">
+                        <i class="bi bi-person me-1"></i>Nombre completo
+                    </label>
+                    <input type="text"
+                           id="nombre"
+                           th:field="*{nombre}"
+                           class="form-control form-control-lg"
+                           th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'"
+                           placeholder="Juan Pérez"
+                           autocomplete="name"
+                           required>
+                    <div class="invalid-feedback"
+                         th:if="${#fields.hasErrors('nombre')}"
+                         th:errors="*{nombre}">Nombre inválido</div>
+                </div>
+
+                <!-- Correo electrónico -->
+                <div class="mb-3">
+                    <label for="correo" class="form-label fw-semibold">
+                        <i class="bi bi-envelope me-1"></i>Correo electrónico
+                    </label>
+                    <input type="email"
+                           id="correo"
+                           th:field="*{correo}"
+                           class="form-control form-control-lg"
+                           th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'"
+                           placeholder="tu@correo.com"
+                           autocomplete="email"
+                           required>
+                    <div class="invalid-feedback"
+                         th:if="${#fields.hasErrors('correo')}"
+                         th:errors="*{correo}">Correo inválido</div>
+                </div>
+
+                <!-- Teléfono -->
+                <div class="mb-3">
+                    <label for="telefono" class="form-label fw-semibold">
+                        <i class="bi bi-phone me-1"></i>Teléfono
+                        <span class="text-muted fw-normal">(opcional)</span>
+                    </label>
+                    <input type="tel"
+                           id="telefono"
+                           th:field="*{telefono}"
+                           class="form-control form-control-lg"
+                           placeholder="999 888 777"
+                           autocomplete="tel">
+                </div>
+
+                <!-- Contraseña -->
+                <div class="mb-3">
+                    <label for="password" class="form-label fw-semibold">
+                        <i class="bi bi-lock me-1"></i>Contraseña
+                    </label>
+                    <div class="input-group">
+                        <input type="password"
+                               id="password"
+                               th:field="*{password}"
+                               class="form-control form-control-lg"
+                               th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                               placeholder="••••••••"
+                               minlength="6"
+                               autocomplete="new-password"
+                               required>
+                        <button type="button" class="btn btn-outline-secondary"
+                                onclick="togglePass('password','eyePass')" tabindex="-1"
+                                aria-label="Mostrar contraseña">
+                            <i id="eyePass" class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback"
+                         th:if="${#fields.hasErrors('password')}"
+                         th:errors="*{password}">Contraseña inválida</div>
+                    <small class="text-muted">Mínimo 6 caracteres</small>
+                </div>
+
+                <!-- Confirmar contraseña -->
+                <div class="mb-4">
+                    <label for="confirmarPassword" class="form-label fw-semibold">
+                        <i class="bi bi-lock-fill me-1"></i>Confirmar contraseña
+                    </label>
+                    <div class="input-group">
+                        <input type="password"
+                               id="confirmarPassword"
+                               th:field="*{confirmarPassword}"
+                               class="form-control form-control-lg"
+                               placeholder="••••••••"
+                               minlength="6"
+                               autocomplete="new-password"
+                               required>
+                        <button type="button" class="btn btn-outline-secondary"
+                                onclick="togglePass('confirmarPassword','eyeConfirm')" tabindex="-1"
+                                aria-label="Mostrar confirmación">
+                            <i id="eyeConfirm" class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botón -->
+                <button type="submit" class="btn btn-ms-primary w-100 py-2 fs-6">
+                    <i class="bi bi-person-plus me-2"></i>Crear cuenta
+                </button>
+            </form>
+
+            <hr class="my-4">
+
+            <p class="text-center text-muted mb-0">
+                ¿Ya tienes cuenta?
+                <a th:href="@{/login}" class="fw-bold" style="color:var(--ms-azul);">
+                    Inicia sesión
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function togglePass(inputId, iconId) {
+            const inp = document.getElementById(inputId);
+            const ico = document.getElementById(iconId);
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                ico.className = 'bi bi-eye-slash';
+            } else {
+                inp.type = 'password';
+                ico.className = 'bi bi-eye';
+            }
+        }
+    </script>
+</main>
+</body>
+</html>

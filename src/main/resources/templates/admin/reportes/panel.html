@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Panel de Reportes</title></head>
+<body>
+<main>
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="ms-page-header">
+            <h1><i class="bi bi-file-earmark-excel me-2"></i>Panel de Reportes</h1>
+            <p>Genera y descarga reportes en formato Excel</p>
+        </div>
+
+        <!-- Selector de rango de fechas -->
+        <div class="card border-0 rounded-4 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3" style="color:var(--ms-azul);">
+                    <i class="bi bi-calendar-range me-2"></i>Seleccionar Rango de Fechas
+                </h5>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="fechaDesde" class="form-label fw-semibold">Fecha desde</label>
+                        <input type="date" class="form-control form-control-lg" id="fechaDesde">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="fechaHasta" class="form-label fw-semibold">Fecha hasta</label>
+                        <input type="date" class="form-control form-control-lg" id="fechaHasta">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="button" class="btn btn-outline-secondary w-100" onclick="limpiarFechasReporte()">
+                            <i class="bi bi-x-circle me-2"></i>Limpiar fechas
+                        </button>
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Si no seleccionas fechas, se descargarán todos los registros disponibles.
+                </small>
+            </div>
+        </div>
+
+        <!-- Tarjetas de reportes -->
+        <div class="row g-4">
+            <!-- Reporte de Reservas -->
+            <div class="col-md-4">
+                <div class="card border-0 rounded-4 shadow-sm h-100">
+                    <div class="card-body p-4 text-center">
+                        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+                             style="width:80px; height:80px; background:#dcfce7;">
+                            <i class="bi bi-calendar-check" style="font-size:2rem; color:#166534;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Reporte de Reservas</h5>
+                        <p class="text-muted small mb-4">
+                            Descarga un listado completo de todas las reservas con sus detalles:
+                            cliente, cancha, fecha, horario, estado y monto.
+                        </p>
+                        <a id="linkReservas" 
+                           th:href="@{/admin/reportes/reservas}" 
+                           class="btn btn-ms-success w-100"
+                           onclick="actualizarLinkReporte('linkReservas', 'reservas')">
+                            <i class="bi bi-download me-2"></i>Descargar Excel
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reporte de Ingresos -->
+            <div class="col-md-4">
+                <div class="card border-0 rounded-4 shadow-sm h-100">
+                    <div class="card-body p-4 text-center">
+                        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+                             style="width:80px; height:80px; background:#fef3c7;">
+                            <i class="bi bi-cash-coin" style="font-size:2rem; color:#92400e;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Reporte de Ingresos</h5>
+                        <p class="text-muted small mb-4">
+                            Exporta un reporte financiero con todos los pagos recibidos,
+                            métodos de pago y totales por período.
+                        </p>
+                        <a id="linkIngresos" 
+                           th:href="@{/admin/reportes/ingresos}" 
+                           class="btn btn-ms-success w-100"
+                           onclick="actualizarLinkReporte('linkIngresos', 'ingresos')">
+                            <i class="bi bi-download me-2"></i>Descargar Excel
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reporte de Ocupación -->
+            <div class="col-md-4">
+                <div class="card border-0 rounded-4 shadow-sm h-100">
+                    <div class="card-body p-4 text-center">
+                        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+                             style="width:80px; height:80px; background:#dbeafe;">
+                            <i class="bi bi-bar-chart" style="font-size:2rem; color:#1e40af;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Reporte de Ocupación</h5>
+                        <p class="text-muted small mb-4">
+                            Analiza el porcentaje de ocupación por cancha,
+                            horarios más demandados y tendencias de uso.
+                        </p>
+                        <a th:href="@{/admin/reportes/ocupacion}" 
+                           class="btn btn-ms-success w-100">
+                            <i class="bi bi-download me-2"></i>Descargar Excel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas rápidas -->
+        <div class="card border-0 rounded-4 shadow-sm mt-5">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                <h5 class="fw-bold mb-0" style="color:var(--ms-azul);">
+                    <i class="bi bi-graph-up me-2"></i>Estadísticas Rápidas
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4 text-center">
+                    <div class="col-md-3">
+                        <div class="p-3 rounded-3" style="background:#f0f9ff;">
+                            <div class="fs-2 fw-black" style="color:var(--ms-azul);" th:text="${totalReservasHoy ?: 0}">0</div>
+                            <div class="small text-muted">Reservas hoy</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 rounded-3" style="background:#fef9c3;">
+                            <div class="fs-2 fw-black" style="color:var(--ms-amarillo);" th:text="${reservasSemana ?: 0}">0</div>
+                            <div class="small text-muted">Esta semana</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 rounded-3" style="background:#dcfce7;">
+                            <div class="fs-2 fw-black" style="color:var(--ms-verde);" th:text="|S/ ${#numbers.formatDecimal(ingresosMes ?: 0, 1, 2)}|">S/ 0</div>
+                            <div class="small text-muted">Ingresos del mes</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 rounded-3" style="background:#fce7f3;">
+                            <div class="fs-2 fw-black" style="color:var(--ms-rojo);" th:text="|${ocupacionPromedio ?: 0}%|">0%</div>
+                            <div class="small text-muted">Ocupación promedio</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="alert alert-info mt-4" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <strong>Nota:</strong> Los reportes se generan en formato Excel (.xlsx) y se descargan automáticamente.
+            Los datos se exportan según el rango de fechas seleccionado.
+        </div>
+    </div>
+
+    <!-- Scripts para actualizar links con fechas -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fechaDesde = document.getElementById('fechaDesde');
+            const fechaHasta = document.getElementById('fechaHasta');
+            
+            fechaDesde.addEventListener('change', function() {
+                actualizarLinkReporte('linkReservas', 'reservas');
+                actualizarLinkReporte('linkIngresos', 'ingresos');
+            });
+            
+            fechaHasta.addEventListener('change', function() {
+                actualizarLinkReporte('linkReservas', 'reservas');
+                actualizarLinkReporte('linkIngresos', 'ingresos');
+            });
+        });
+    </script>
+</main>
+</body>
+</html>
